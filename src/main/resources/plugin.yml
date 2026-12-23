@@ -4,7 +4,7 @@ main: com.tudysmp.tudynv.TudyNVPlugin
 api-version: '26.4.1'
 description: Sınırsız gece görüşü (/nv) eklentisi.
 authors:
-  - TudySMP
+  - tudy314
 commands:
   nv:
     description: Sınırsız gece görüşünü açar veya kapatır.
