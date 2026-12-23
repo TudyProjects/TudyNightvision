@@ -1,0 +1,19 @@
+name: TudyNV
+version: '${version}'
+main: com.tudysmp.tudynv.TudyNVPlugin
+api-version: '26.4.1'
+description: Sınırsız gece görüşü (/nv) eklentisi.
+authors:
+  - TudySMP
+commands:
+  nv:
+    description: Sınırsız gece görüşünü açar veya kapatır.
+    aliases: [gecegorusu]
+    usage: /nv
+  tudynv:
+    description: TudyNV yönetim komutu.
+    usage: /tudynv reload
+permissions:
+  tudynv.admin:
+    description: TudyNV reload yetkisi.
+    default: op

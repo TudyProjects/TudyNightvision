@@ -1,0 +1,23 @@
+# TudyNV Mesaj Yapılandırması
+# type: CHAT | ACTIONBAR | TITLE
+
+messages:
+  only-players:
+    type: CHAT
+    text: "<gray>Bu komut sadece oyuncular tarafından kullanılabilir.</gray>"
+
+  no-permission:
+    type: CHAT
+    text: "<gray>Bu komutu kullanmak için yetkin yok.</gray>"
+
+  nv-enabled:
+    type: ACTIONBAR
+    text: "<gray>Gece görüşü <aqua>açıldı</aqua>.</gray>"
+
+  nv-disabled:
+    type: ACTIONBAR
+    text: "<gray>Gece görüşü <white>kapatıldı</white>.</gray>"
+
+  reloaded:
+    type: CHAT
+    text: "<gray>TudyNV yapılandırması ve mesajları yenilendi.</gray>"
