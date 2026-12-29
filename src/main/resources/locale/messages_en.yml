@@ -1,0 +1,23 @@
+# TudyNightvision Messages (English)
+# type: CHAT | ACTIONBAR | TITLE
+
+messages:
+  only-players:
+    type: CHAT
+    text: "<gray>This command can only be used by players.</gray>"
+
+  no-permission:
+    type: CHAT
+    text: "<gray>You do not have permission to use this command.</gray>"
+
+  nv-enabled:
+    type: ACTIONBAR
+    text: "<gray>Night vision <aqua>enabled</aqua>.</gray>"
+
+  nv-disabled:
+    type: ACTIONBAR
+    text: "<gray>Night vision <white>disabled</white>.</gray>"
+
+  reloaded:
+    type: CHAT
+    text: "<gray>TudyNightvision configuration and messages reloaded.</gray>"

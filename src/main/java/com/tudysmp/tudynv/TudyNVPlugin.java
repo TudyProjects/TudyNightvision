@@ -1,12 +1,12 @@
 package com.tudysmp.tudynv;
 
 import com.tudysmp.tudynv.service.MessageService;
-import com.tudysmp.tudynv.storage.StorageFactory;
-import com.tudysmp.tudynv.storage.StorageProvider;
+import com.tudysmp.tudynv.util.UpdateChecker;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
@@ -17,6 +17,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -25,9 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class TudyNVPlugin extends JavaPlugin implements TabExecutor, Listener {
 
@@ -40,9 +39,8 @@ public final class TudyNVPlugin extends JavaPlugin implements TabExecutor, Liste
             false
     );
 
-    private StorageProvider storageProvider;
     private MessageService messageService;
-    private final Map<UUID, Boolean> states = new ConcurrentHashMap<>();
+    private NamespacedKey nvKey;
 
     @Override
     public void onEnable() {
@@ -50,18 +48,14 @@ public final class TudyNVPlugin extends JavaPlugin implements TabExecutor, Liste
         getConfig().options().copyDefaults(true);
         saveConfig();
 
+        this.nvKey = new NamespacedKey(this, "nv_enabled");
         this.messageService = new MessageService(this);
-        this.storageProvider = StorageFactory.create(this, "data/tudynv.db");
-        storageProvider.init()
-                .thenCompose(v -> storageProvider.loadAll())
-                .thenAccept(loaded -> {
-                    states.putAll(loaded);
-                    for (Player online : Bukkit.getOnlinePlayers()) {
-                        if (isNightVisionEnabled(online.getUniqueId())) {
-                            online.getScheduler().run(this, t -> applyEffect(online, true), null);
-                        }
-                    }
-                });
+
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (isNightVisionEnabled(online.getUniqueId())) {
+                online.getScheduler().run(this, t -> applyEffect(online, true), null);
+            }
+        }
 
         getServer().getPluginManager().registerEvents(this, this);
 
@@ -73,28 +67,22 @@ public final class TudyNVPlugin extends JavaPlugin implements TabExecutor, Liste
             }
         }
 
-                new com.tudysmp.tudynv.util.UpdateChecker(this).checkAsync();
-getComponentLogger().info(Component.text("TudyNV başarıyla yüklendi! (Depolama: SQLite)", NamedTextColor.AQUA));
-    }
-
-    @Override
-    public void onDisable() {
-        if (storageProvider != null) {
-            storageProvider.shutdown();
-        }
+        new UpdateChecker(this).checkAsync();
+        getComponentLogger().info(Component.text("TudyNightvision enabled!", NamedTextColor.AQUA));
     }
 
     public boolean isNightVisionEnabled(UUID uuid) {
-        return states.getOrDefault(uuid, false);
+        Player player = Bukkit.getPlayer(uuid);
+        if (player == null) return false;
+        Byte val = player.getPersistentDataContainer().get(nvKey, PersistentDataType.BYTE);
+        return val != null && val != 0;
     }
 
     public boolean toggleNightVision(UUID uuid) {
         boolean next = !isNightVisionEnabled(uuid);
-        states.put(uuid, next);
-        storageProvider.saveState(uuid, next);
-
         Player online = Bukkit.getPlayer(uuid);
         if (online != null && online.isOnline()) {
+            online.getPersistentDataContainer().set(nvKey, PersistentDataType.BYTE, (byte) (next ? 1 : 0));
             online.getScheduler().run(this, t -> applyEffect(online, next), null);
         }
         return next;
@@ -152,7 +140,7 @@ getComponentLogger().info(Component.text("TudyNV başarıyla yüklendi! (Depolam
                 messageService.send(sender, "reloaded");
                 return true;
             }
-            sender.sendMessage(messageService.parse("<aqua>Kullanım: <white>/tudynv reload</white></aqua>"));
+            sender.sendMessage(messageService.parse("<gray>Usage: <white>/tudynv reload</white></gray>"));
             return true;
         }
 

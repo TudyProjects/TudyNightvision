@@ -1,10 +1,8 @@
-# TudyNV Yapılandırması
+# TudyNightvision Configuration
+# Language: en (English) | tr (Türkçe)
+locale: en
 
-storage:
-  type: sqlite
-  file: "data/tudynv.db"
-
-# Otomatik Güncelleme (GitHub Releases)
+# Automatic Updates (GitHub Releases)
 auto-update: false
 update-checker:
   enabled: true
